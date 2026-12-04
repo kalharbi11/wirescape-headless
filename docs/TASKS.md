@@ -44,7 +44,7 @@ the explicitly separated H-12 task in I. Claims live on issues; nobody is assign
 | **K: UI cost evidence** | H-17 [#37](https://github.com/kalharbi11/wirescape-headless/issues/37) | The H-f2 result requires an owner Pi run. | Merged 2026-11-27: H-17 [#39](https://github.com/kalharbi11/wirescape-headless/pull/39). |
 
 **Completed:** H-13 #24, H-11a #25, H-14 #26 and guides #15 are closed; do not reclaim them.
-Current `LAB_PIN` is `289f070af3660242d6f673bb8b8c2c9f9eb8671d` (P1-e2 plus lab #715).
+Current [`LAB_PIN`](../LAB_PIN) is `965e02b6c2fd8ce8b59ce3728f61516cecdc98bd`.
 Lab #326 is closed after the post-fix soak; no new #326 fix is needed.
 The first owner's smoke result was not established by this check: keep it an explicit prerequisite,
 never infer hardware success from H1.
@@ -57,11 +57,11 @@ A collector may ship useful device-off tooling while reporting its real measurem
 **Early hardware test path:** H-13 → the owner runs the smoke test (device-off, then consent) → lab P1-e → H-14 →
 the owner re-runs the MIDI-controller steps. Soak, latency and UI-cost facts (H-f1–H-f3) stay unmeasured until their respective owner runs.
 
-**A113 (2026-11-27):** Macro row: deferred to the MOD-5 pin (A113). The first pin after
-[wirescape-test MOD-5 #8](https://github.com/kalharbi11/wirescape-test/issues/8) promotion must prove
-CC → Macro → `values` with the real engine; [lab #711](https://github.com/kalharbi11/wirescape-lab/issues/711)
-tracks that row. H-14's mapped raw-parameter witness is accepted for early hardware smoke. H-f1 stays
-unmeasured until J's collector, the separate lab workload extension and the owner run are ready (100 CC/s across eight continuous controllers).
+**A113:** [Headless #43](https://github.com/kalharbi11/wirescape-headless/pull/43) proved scripted
+CC → Macro → `values` with the pinned real engine and null audio in H1 on Linux x64 and arm64.
+[Lab #711](https://github.com/kalharbi11/wirescape-lab/issues/711) tracks the separate workload
+extension. H-f1 stays unmeasured pending that extension and an owner run at 100 CC/s across eight
+continuous controllers.
 
 **One PR, three tasks (2026-11-26):** H-0, H-1 and H-2 went into one PR, because this session may push to only one branch. Later tasks use one PR each.
 
