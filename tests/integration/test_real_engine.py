@@ -195,8 +195,7 @@ class RealEngine(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.state())["current"]["index"], 2)
 
     async def test_p1e_scripted_controller_and_matched_osc(self):
-        # MOD-5 essentials.macro is not in this lab pin. This witness exercises
-        # the real mapped parameter path; it does not certify the Macro row.
+        # H-14 covers the mapped raw-parameter path.
         await self.core.close()
         await self.server.close()
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as reserve:
@@ -277,6 +276,56 @@ class RealEngine(unittest.IsolatedAsyncioTestCase):
             self.assertIs(event["matched"], True)
             self.assertEqual(event["args"], [.5])
             self.assertEqual(event["port"], port)
+
+    async def test_scripted_cc_reaches_macro_and_values(self):
+        self.assertIsNotNone(self.core.catalogue.param("essentials.macro", "knob1"),
+                             "the pinned engine must advertise the promoted Macro")
+        await self.core.close()
+        await self.server.close()
+        patch_rel = "patches/basics-01-first-tone.json"
+        patch_path = self.bundle_dir.root / patch_rel
+        patch = json.loads(patch_path.read_text())
+        patch["modules"].append({"id": 9, "module": "essentials.macro", "version": 1,
+                                 "parameters": {"knob1": 0}})
+        patch_path.write_text(json.dumps(patch))
+        config = {
+            "format": "wirescape.player", "version": 1,
+            "setlist": [{"patch": patch_rel, "controls": [
+                {"id": "macro", "target": {"macro": {"page": 1, "knob": 1}}}]}],
+            "hardware": [{"source": {"midi": {"device": "*", "channel": 16, "cc": 3}},
+                          "control": "macro"}],
+        }
+        (self.bundle_dir.root / "player.json").write_text(json.dumps(config))
+        self.bundle = B.load(self.bundle_dir.root)
+        self.extra_engine_args = ["--scripted-midi"]
+        await self.start_player()
+        engine = self.engines[-1]
+        key = "param:9:knob1"
+        expected = 99 / 127
+        async with api.Events(self.port, controller=True) as events:
+            self.assertEqual((await events.next())[0], "state")
+            start = len(engine.commands)
+            ack = await engine.request({"type": "controllerStream",
+                                        "kinds": ["cc", "note", "osc", "pc"]})
+            self.assertTrue(ack["ok"], ack)
+            seen_cc = seen_value = False
+            async with asyncio.timeout(5):
+                while not (seen_cc and seen_value):
+                    kind, data = await events.next()
+                    V["event"].validate({"event": kind, "data": data})
+                    if kind == "controller":
+                        seen_cc |= any(e["kind"] == "cc" and e["channel"] == 16
+                                       and e["controller"] == 3 and e["value"] == 99
+                                       for e in data["events"])
+                    if kind == "values" and key in data["values"]:
+                        value = data["values"][key]
+                        if abs(value["norm"] - expected) < 1e-5:
+                            self.assertAlmostEqual(value["value"], expected, places=5)
+                            seen_value = True
+        writes = [c for c in engine.commands[start:] if c["type"] == "setParam"
+                  and c["moduleId"] == 9 and c["paramId"] == "knob1"]
+        self.assertTrue(writes, engine.commands[start:])
+        self.assertAlmostEqual(writes[-1]["value"], expected, places=5)
 
     async def test_p1e2_control_port_survives_graph_switch(self):
         # A111: the launch-only control listener is engine-owned and has no
