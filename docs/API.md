@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Player API v1
 
-The contract between any UI and the Player service. Design: lab `proposals/0025` §2.5.
+The contract between any UI and the Player service. The Player translates requests to the Lab engine
+protocol over stdio. See lab `proposals/0025` §2.5.
 Machine-readable contract: [`api/player-api.v1.schema.json`](../api/player-api.v1.schema.json). Every
 command, reply, state document and event that the fake and the real Player produce is validated against
 it in CI (`tests/test_api.py`).
@@ -17,7 +18,7 @@ it in CI (`tests/test_api.py`).
 | Endpoint | Use | Schema |
 |---|---|---|
 | `GET /api/v1/state` | the whole state document | `$defs/state` |
-| `POST /api/v1/command` | one command; HTTP 200 for both ok and refused, 400 only for malformed JSON | body `$defs/command`, answer `$defs/reply` |
+| `POST /api/v1/command` | one command; HTTP 200 for both ok and refused, 400 for malformed JSON, 403 for a foreign origin, 413 for an oversized body and 415 for a non-JSON content type | body `$defs/command`, answer `$defs/reply` |
 | `GET /api/v1/events` | Server-Sent Events; add `?controller=1` for raw controller events | each frame `{event, data}` is `$defs/event` |
 | `GET /ui/…` | the reference UI's static files | — |
 
@@ -45,7 +46,7 @@ feature is not in this version), `engine` (the engine refused; `engineCode` is i
 | `panic` | — | engine `panic` |
 | `params.list` | — | `modules` (each parameter with catalogue metadata, `key`, `value`, `norm`, `mapped`) and modulation `cables` (`key`, `amount`, `mapping`) |
 | `bundle.list`, `bundle.load`, `bundle.check` | `name` | `load` switches bundle, then selects entry 0; `check` returns the bundle-check findings |
-| `audio.devices`, `audio.select`, `audio.buffer`, `audio.rate` | `deviceId`, `frames` (64–1024), `hz` (44100/48000/96000) | engine passthrough |
+| `audio.devices`, `audio.select`, `audio.buffer`, `audio.rate` | `deviceId`, `frames` (64, 128, 256, 512 or 1024), `hz` (44100, 48000 or 96000) | engine passthrough |
 | `midi.devices`, `midi.enable` | `deviceId`, `on` | engine passthrough |
 | `engine.restart` | — | counted as a restart, with no backoff |
 | `script.start`, `script.stop`, `script.restart` | `file` | Active entry's declared script only; not-found otherwise; busy while switching |
@@ -63,6 +64,11 @@ Top-level keys: `api`, `rev` (increases on every structural change), `player`, `
 `step`, `unit`, `taper`, `choices`, `value`, `norm`, `display`, `resolved`), `scripts`, `midi`, `osc`
 (`controlPort`, `routes`) and `warnings`. The schema has every field.
 
+The Player forwards the engine's `audio` status object when available. It exposes the MIDI device
+list as `midi.devices` and the engine's route list as `osc.routes`, alongside the Player's configured
+`osc.controlPort`. Engine telemetry and engine controller-stream counters are outside the Player v1
+state and event contract.
+
 ## Events
 | Event | Data | Rate |
 |---|---|---|
@@ -70,6 +76,10 @@ Top-level keys: `api`, `rev` (increases on every structural change), `player`, `
 | `values` | `{"rev", "values": {"<key>": {"value","norm"}}}` | coalesced, ≤ 30 Hz |
 | `status` | `engine`, `scripts` and `osc` health | ≤ 4 Hz |
 | `controller` | `{"events": [...]}`, raw observations in the lab controller-stream shape (0025 §3.2) | only with `?controller=1` |
+
+When the real engine advertises `controllerStream`, the Player subscribes to CC, program change,
+note and OSC observations at startup. The `controller` event batches those observation objects in
+`data.events`. The Player SSE frame has its own envelope around that batch.
 
 A client that falls 256 events behind loses its stream and should reconnect. The first event of the new
 stream is a full `state`.
