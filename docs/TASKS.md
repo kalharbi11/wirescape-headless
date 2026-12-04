@@ -39,20 +39,19 @@ the explicitly separated H-12 task in I. Claims live on issues; nobody is assign
 
 | Bundle | Tasks in order | Start / qualification gates | Status |
 |---|---|---|---|
-| **I: owner soak** | H-12 [#14](https://github.com/kalharbi11/wirescape-headless/issues/14), existing PR [#32](https://github.com/kalharbi11/wirescape-headless/pull/32) | Existing draft-ahead only. Qualification waits on P1-e2 pin (J1), recorded first owner smoke, exact-head CI and independent review. | Already claimed; preserve its branch and correction history. |
-| **J: pin and knob evidence** | H-15 [#35](https://github.com/kalharbi11/wirescape-headless/issues/35) → H-16 [#36](https://github.com/kalharbi11/wirescape-headless/issues/36) | Pin task available now: P1-e2 and follow-up #715 are on lab main. Collector follows pin merge; complete latency qualification additionally needs the lab's eight-controller source (lab #711) and owner Pi run. | **Unassigned; any session may claim.** |
-| **K: UI cost evidence** | H-17 [#37](https://github.com/kalharbi11/wirescape-headless/issues/37) | Tooling/protocol available now in paths separate from I/J. Actual H-f2 result requires the owner Pi run. | **Unassigned; any session may claim.** |
+| **I: owner soak** | H-12 [#14](https://github.com/kalharbi11/wirescape-headless/issues/14), existing PR [#32](https://github.com/kalharbi11/wirescape-headless/pull/32) | Existing draft-ahead only. P1-e2 is pinned. Qualification still waits on recorded first owner smoke, exact-head CI and independent review. | Already claimed; preserve its branch and correction history. |
+| **J: pin and knob evidence** | H-15 [#35](https://github.com/kalharbi11/wirescape-headless/issues/35) → H-16 [#36](https://github.com/kalharbi11/wirescape-headless/issues/36) | Latency qualification still needs the lab's eight-controller source (lab #711) and an owner Pi run. | Merged 2026-11-27: H-15 [#40](https://github.com/kalharbi11/wirescape-headless/pull/40), H-16 [#41](https://github.com/kalharbi11/wirescape-headless/pull/41). |
+| **K: UI cost evidence** | H-17 [#37](https://github.com/kalharbi11/wirescape-headless/issues/37) | The H-f2 result requires an owner Pi run. | Merged 2026-11-27: H-17 [#39](https://github.com/kalharbi11/wirescape-headless/pull/39). |
 
 **Completed:** H-13 #24, H-11a #25, H-14 #26 and guides #15 are closed; do not reclaim them.
-Current pin is P1-e `992d599`; P1-e2 merged upstream but is not pinned here.
+Current `LAB_PIN` is `289f070af3660242d6f673bb8b8c2c9f9eb8671d` (P1-e2 plus lab #715).
 Lab #326 is closed after the post-fix soak; no new #326 fix is needed.
 The first owner's smoke result was not established by this check: keep it an explicit prerequisite,
 never infer hardware success from H1.
 
-**Writer boundaries.** J1 is the sole LAB_PIN writer; changes beyond the pin are only forced fixes
-and the regenerated catalogue. J2 owns its new latency helper/tests and KNOB_LATENCY guide.
-K owns its separate UI-cost helper/tests and UI_COST guide. Neither edits I's open PG10
-recorder/runbook. One task/branch/PR each, tests first, exact-head H0/H1 plus different-session review.
+**Writer boundaries.** Serialize LAB_PIN changes. Each bump contains only the pin, forced fixes
+and the regenerated catalogue. Preserve I's open PG10 recorder and runbook. Follow AGENTS.md
+for tests, exact-head H0/H1 and different-session review.
 A collector may ship useful device-off tooling while reporting its real measurement as unavailable.
 
 **Early hardware test path:** H-13 → the owner runs the smoke test (device-off, then consent) → lab P1-e → H-14 →
@@ -66,8 +65,7 @@ unmeasured until J's collector, the separate lab workload extension and the owne
 
 **One PR, three tasks (2026-11-26):** H-0, H-1 and H-2 went into one PR, because this session may push to only one branch. Later tasks use one PR each.
 
-**Parallelism:** J's pin integration and K's UI analysis may run together in their named paths.
-I remains on its existing PR. No automatic H2 dispatch or agent device run is authorized.
+**Owner soak:** I remains on its existing PR. No automatic H2 dispatch or agent device run is authorized.
 
 **Labels:** `task`, existing bundle labels where available, `status/open` → `status/claimed` → `status/review` → closed;
 `status/blocked` when a lab change is needed.
