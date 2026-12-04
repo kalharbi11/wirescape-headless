@@ -10,11 +10,7 @@ EXAMPLE = ROOT / "examples" / "bundle"
 
 
 def mapped_patch() -> dict:
-    """A synthetic patch with a Macro, a CC to CV and an OSC In driving parameters.
-
-    `essentials.macro` is not in the catalogue at LAB_PIN (wirescape-test MOD-5); the bundle
-    check reads patches as documents, so this is valid test material for resolution rules.
-    """
+    """A synthetic patch for checking Macro, CC-to-CV and OSC target resolution."""
     return {
         "format": "wirescape.native.patch", "version": 2,
         "modules": [
