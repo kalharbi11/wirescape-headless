@@ -53,7 +53,7 @@ structure. It never creates cables and never changes ranges.
 
 Set `label` to give a control an explicit display name. For a resolved Macro, the current Player
 otherwise uses `"<module name> <id> · <parameter name>"`. Support for the patch's authored Macro
-label is tracked in [Headless #44](https://github.com/kalharbi11/wirescape-headless/issues/44).
+label is tracked in [Headless #46](https://github.com/kalharbi11/wirescape-headless/issues/46).
 
 ## Hardware map
 `{"source": …, "control": "<id>"}` or `{"source": …, "action": "next"|"prev"|"panic"|{"select": n}}`, plus
